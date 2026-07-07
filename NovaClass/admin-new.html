@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Class 新版管理端</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --sidebar: #111827;
+      --sidebar-soft: #1f2937;
+      --active: #2563eb;
+      --active-soft: #eaf1ff;
+      --green: #0f9f6e;
+      --amber: #d97706;
+      --red: #dc2626;
+      --cyan: #0891b2;
+      --ink: #111827;
+      --text: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --radius: 8px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--active); text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #111827 0%, #172033 58%, #12333a 100%);
+      color: #cbd5e1;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      color: #fff;
+      font-weight: 850;
+      letter-spacing: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.16);
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #f97316 0 34%, #0ea5e9 34% 68%, #22c55e 68%);
+      clip-path: polygon(0 68%, 46% 68%, 46% 0, 100% 0, 100% 100%, 0 100%);
+      flex: 0 0 auto;
+    }
+    .menu-group { padding: 10px 10px 6px; }
+    .menu-title {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      color: #7f8da3;
+      font-size: 12px;
+    }
+    .menu-btn {
+      width: 100%;
+      height: 42px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: #cbd5e1;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      text-align: left;
+      margin: 2px 0;
+      white-space: nowrap;
+    }
+    .menu-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .menu-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.20);
+    }
+    .menu-badge {
+      margin-left: auto;
+      min-width: 24px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 56px 38px minmax(0, 1fr);
+    }
+    .topbar {
+      height: 56px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      z-index: 2;
+    }
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .crumb strong { color: var(--ink); font-weight: 700; }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-icon {
+      height: 34px;
+      min-width: 34px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 9px;
+    }
+    .top-icon:hover { background: #f1f5f9; border-color: var(--line); }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #0f9f6e);
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .tags {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 5px 10px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .tag {
+      height: 28px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .tag.active { color: #fff; border-color: var(--green); background: var(--green); }
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .content {
+      min-width: 0;
+      overflow: auto;
+      padding: 16px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .page-head {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 760;
+    }
+    .page-head p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .page-actions, .button-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .note {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-left: 4px solid var(--active);
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      line-height: 1.7;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .card-head {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 760;
+    }
+    .card-body { padding: 14px; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      min-height: 96px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .metric-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--active);
+    }
+    .metric-icon.green { background: var(--green); }
+    .metric-icon.amber { background: var(--amber); }
+    .metric-icon.red { background: var(--red); }
+    .metric span { color: var(--muted); }
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 25px;
+      font-weight: 760;
+      color: var(--ink);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      align-items: start;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .query {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(170px, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .field label {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+      outline: 0;
+      padding: 0 10px;
+    }
+    .field textarea {
+      height: 92px;
+      padding: 9px 10px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .btn {
+      min-height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      font-weight: 650;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .btn.primary { color: #fff; background: var(--active); border-color: var(--active); }
+    .btn.success { color: #fff; background: var(--green); border-color: var(--green); }
+    .btn.warning { color: #fff; background: var(--amber); border-color: var(--amber); }
+    .btn.danger { color: #fff; background: var(--red); border-color: var(--red); }
+    .btn.soft { color: var(--active); background: #eff6ff; border-color: #bfdbfe; }
+    .btn.icon-only { width: 34px; padding: 0; }
+    .btn:disabled { opacity: .52; cursor: not-allowed; }
+
+    .table-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      color: var(--text);
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 740;
+      white-space: nowrap;
+    }
+    tbody tr:hover td { background: #f8fbff; }
+    .check-cell { width: 42px; text-align: center; }
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--active);
+      padding: 0 4px;
+      height: 24px;
+    }
+    .link-btn.danger { color: var(--red); }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+    .status.success { color: #047857; background: #ecfdf5; border-color: #bbf7d0; }
+    .status.primary { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .status.warning { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .status.danger { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .status.info { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+    .pagination {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 0 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .page {
+      min-width: 28px;
+      height: 28px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      display: inline-grid;
+      place-items: center;
+      background: #fff;
+      color: var(--text);
+    }
+    .page.active { color: #fff; border-color: var(--active); background: var(--active); }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .map-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 122px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .map-card strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+    .map-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 12.5px;
+    }
+    .source-tag {
+      margin-top: auto;
+      align-self: flex-start;
+      color: #0f766e;
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 760;
+    }
+    .mini-list { display: grid; gap: 10px; }
+    .mini-item {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .step {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--active);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .mini-item p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+    .progress {
+      width: 120px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .progress span {
+      display: block;
+      width: var(--w);
+      height: 100%;
+      background: linear-gradient(90deg, var(--active), var(--green));
+    }
+    .thumb-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+    .thumb {
+      width: 58px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background-size: cover;
+      background-position: center;
+      flex: 0 0 auto;
+    }
+    .schedule-board {
+      display: grid;
+      grid-template-columns: 70px repeat(7, minmax(120px, 1fr));
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-right: 0;
+      overflow-x: auto;
+      min-height: 290px;
+    }
+    .schedule-cell, .schedule-head, .schedule-time {
+      min-height: 74px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+      background: #fff;
+    }
+    .schedule-head {
+      min-height: 42px;
+      font-weight: 800;
+      color: #334155;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .schedule-time {
+      color: var(--muted);
+      background: #f8fafc;
+      font-weight: 760;
+    }
+    .event-block {
+      display: block;
+      border-radius: 6px;
+      padding: 8px;
+      line-height: 1.45;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+    }
+    .event-block.live { color: #047857; background: #ecfdf5; border-color: #bbf7d0; }
+    .event-block.warn { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .segment {
+      display: inline-flex;
+      padding: 3px;
+      gap: 3px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #f8fafc;
+    }
+    .seg-btn {
+      height: 30px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text);
+      padding: 0 11px;
+      font-weight: 740;
+    }
+    .seg-btn.active { background: #fff; color: var(--active); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10); }
+    .work-panel { display: none; }
+    .work-panel.active { display: block; }
+    .release-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .flow-step {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fff;
+    }
+    .flow-step strong { display: block; margin-bottom: 6px; }
+    .flow-step p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 12.5px; }
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+    .modal-mask.show { display: flex; }
+    .modal {
+      width: min(780px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+    }
+    .modal-head {
+      min-height: 54px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-body { padding: 16px; }
+    .modal-foot {
+      min-height: 58px;
+      border-top: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      min-width: 220px;
+      max-width: 360px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: #111827;
+      box-shadow: var(--shadow);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .22s ease;
+      z-index: 70;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--green); }
+    .toast.warning { background: var(--amber); }
+    .toast.danger { background: var(--red); }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 220px minmax(0, 1fr); }
+      .grid-4, .map-grid, .release-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .three-col { grid-template-columns: 1fr; }
+      .query { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .query .button-row { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .menu-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+      .menu-title { display: none; }
+      .main { grid-template-rows: auto auto minmax(0, 1fr); }
+      .topbar { height: auto; min-height: 56px; flex-direction: column; align-items: stretch; padding: 10px; }
+      .top-actions { justify-content: flex-end; }
+      .page-head { flex-direction: column; }
+      .grid-4, .map-grid, .query, .release-flow { grid-template-columns: 1fr; }
+      .content { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 2h6l1 2h3v18H5V4h3z"/><path d="M9 4h6"/><path d="M8 11h8M8 16h5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/><path d="M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2z"/><path d="M20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M10 6V4h4v2"/><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17 18H7a4 4 0 1 1 .7-7.9A6 6 0 0 1 19 12a3 3 0 0 1-2 6z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.9 4"/><path d="M4 16v5h5"/><path d="M4 12A8 8 0 0 1 18.9 8"/><path d="M20 8V3h-5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16v4H4v-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M20 20H4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.8 1.8 0 0 0 .4 2l.1.1-2.1 3.6-.2-.1a1.8 1.8 0 0 0-2 .4 1.8 1.8 0 0 0-.6 1.7H9a1.8 1.8 0 0 0-.6-1.7 1.8 1.8 0 0 0-2-.4l-.2.1-2.1-3.6.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.5-1.1V10a1.8 1.8 0 0 0 1.5-1.1 1.8 1.8 0 0 0-.4-2l-.1-.1 2.1-3.6.2.1a1.8 1.8 0 0 0 2-.4A1.8 1.8 0 0 0 9 1.2h6a1.8 1.8 0 0 0 .6 1.7 1.8 1.8 0 0 0 2 .4l.2-.1 2.1 3.6-.1.1a1.8 1.8 0 0 0-.4 2 1.8 1.8 0 0 0 1.5 1.1v3.8a1.8 1.8 0 0 0-1.5 1.2z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  </svg>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark"></span><span>Nova Class 新后台</span></div>
+      <div class="menu-group">
+        <div class="menu-title">总览</div>
+        <button class="menu-btn active" type="button" data-target="dashboardOps"><span class="icon"><svg><use href="#i-home"></use></svg></span>功能总览</button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title">学生端对应维护</div>
+        <button class="menu-btn" type="button" data-target="courseOps"><span class="icon"><svg><use href="#i-book"></use></svg></span>课程内容</button>
+        <button class="menu-btn" type="button" data-target="scheduleOps"><span class="icon"><svg><use href="#i-calendar"></use></svg></span>日历排课</button>
+        <button class="menu-btn" type="button" data-target="workOps"><span class="icon"><svg><use href="#i-clipboard"></use></svg></span>作业论文<span class="menu-badge">42</span></button>
+        <button class="menu-btn" type="button" data-target="trialOps"><span class="icon"><svg><use href="#i-headphones"></use></svg></span>试听课</button>
+        <button class="menu-btn" type="button" data-target="contentOps"><span class="icon"><svg><use href="#i-briefcase"></use></svg></span>活动项目</button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title">网站运营</div>
+        <button class="menu-btn" type="button" data-target="websiteDoctor"><span class="icon"><svg><use href="#i-globe"></use></svg></span>博士项目</button>
+        <button class="menu-btn" type="button" data-target="websiteMaster"><span class="icon"><svg><use href="#i-book"></use></svg></span>硕士项目</button>
+        <button class="menu-btn" type="button" data-target="websiteSchools"><span class="icon"><svg><use href="#i-home"></use></svg></span>院校推荐</button>
+        <button class="menu-btn" type="button" data-target="websiteNews"><span class="icon"><svg><use href="#i-file"></use></svg></span>新闻资讯</button>
+        <button class="menu-btn" type="button" data-target="websiteEvents"><span class="icon"><svg><use href="#i-calendar"></use></svg></span>线下活动</button>
+        <button class="menu-btn" type="button" data-target="websitePublish"><span class="icon"><svg><use href="#i-upload"></use></svg></span>发布同步</button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title">支撑能力</div>
+        <button class="menu-btn" type="button" data-target="driveOps"><span class="icon"><svg><use href="#i-cloud"></use></svg></span>云盘资料</button>
+        <button class="menu-btn" type="button" data-target="notifyOps"><span class="icon"><svg><use href="#i-bell"></use></svg></span>通知中心<span class="menu-badge">99+</span></button>
+        <button class="menu-btn" type="button" data-target="userOps"><span class="icon"><svg><use href="#i-users"></use></svg></span>用户权限</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>Nova Class</span><span>/</span><strong id="crumbTitle">功能总览</strong></div>
+        <div class="top-actions">
+          <button class="top-icon" type="button" title="搜索"><span class="icon"><svg><use href="#i-search"></use></svg></span></button>
+          <button class="top-icon" type="button" title="刷新" data-toast="已刷新当前原型数据"><span class="icon"><svg><use href="#i-refresh"></use></svg></span></button>
+          <button class="top-icon" type="button"><span class="avatar">A</span><span>admin</span></button>
+        </div>
+      </header>
+
+      <nav class="tags" aria-label="页面标签">
+        <button class="tag active" type="button" data-target="dashboardOps"><span class="tag-dot"></span>功能总览</button>
+        <button class="tag" type="button" data-target="courseOps">课程内容</button>
+        <button class="tag" type="button" data-target="workOps">作业论文</button>
+        <button class="tag" type="button" data-target="contentOps">活动项目</button>
+        <button class="tag" type="button" data-target="websiteDoctor">博士项目</button>
+        <button class="tag" type="button" data-target="websitePublish">发布同步</button>
+      </nav>
+
+      <div class="content">
+        <section id="dashboardOps" class="view active" data-title="功能总览">
+          <div class="page-head">
+            <div>
+              <h1>新版管理端功能总览</h1>
+              <p>此页为新增原型 `admin-new.html`，按当前学生端精简后的真实入口重组管理能力；旧 `admin.html` 保留，不在本次覆盖。</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn soft" type="button" data-open-modal="map"><span class="icon"><svg><use href="#i-eye"></use></svg></span>查看映射</button>
+              <button class="btn primary" type="button" data-toast="原型已标记为待评审"><span class="icon"><svg><use href="#i-check"></use></svg></span>标记评审</button>
+            </div>
+          </div>
+          <p class="note">设计口径：学生端首页按前端固定展示，不再提供后台配置；其余需要运营维护的数据源保留可见范围、发布状态、通知联动和审核记录。旧后台的网站运营能力已搬入新版管理端，博士项目、硕士项目、院校推荐、新闻资讯、线下活动和发布同步保持独立维护。</p>
+          <div class="grid-4">
+            <div class="metric"><span class="metric-icon"><span class="icon"><svg><use href="#i-book"></use></svg></span></span><div><span>学生端入口</span><strong>10</strong></div></div>
+            <div class="metric"><span class="metric-icon green"><span class="icon"><svg><use href="#i-check"></use></svg></span></span><div><span>后台维护项</span><strong>9</strong></div></div>
+            <div class="metric"><span class="metric-icon amber"><span class="icon"><svg><use href="#i-bell"></use></svg></span></span><div><span>待处理提醒</span><strong>156</strong></div></div>
+            <div class="metric"><span class="metric-icon red"><span class="icon"><svg><use href="#i-clipboard"></use></svg></span></span><div><span>待批作业论文</span><strong>42</strong></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>学生端功能与后台入口映射</span><button class="btn soft" type="button" data-toast="映射表已导出为原型说明"><span class="icon"><svg><use href="#i-download"></use></svg></span>导出</button></div>
+            <div class="card-body">
+              <div class="map-grid">
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-home"></use></svg></span>首页</strong><p>按学生端前端固定展示，不提供后台配置入口。</p><span class="source-tag">前端固定</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-book"></use></svg></span>课程</strong><p>维护课程、模块、资源、课程页面、公共课与专业课解锁关系。</p><span class="source-tag">课程内容</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-clipboard"></use></svg></span>作业</strong><p>维护作业说明、附件、提交规则、批改队列、成绩发布。</p><span class="source-tag">作业论文</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-file"></use></svg></span>论文</strong><p>维护开题、初稿、终稿、答辩材料、查重阈值与导师评审。</p><span class="source-tag">作业论文</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-headphones"></use></svg></span>试听课</strong><p>维护试听课内容库、开通记录、上下线状态和学生端展示。</p><span class="source-tag">试听课</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-calendar"></use></svg></span>线下活动</strong><p>维护活动卡片、报名状态、详情正文与相关推荐。</p><span class="source-tag">活动项目</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-briefcase"></use></svg></span>项目列表</strong><p>维护博士/硕士项目卡片、国家、层次、亮点和咨询入口。</p><span class="source-tag">活动项目</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-calendar"></use></svg></span>日历</strong><p>维护直播课、答疑、作业截止、回放发布、冲突提醒。</p><span class="source-tag">日历排课</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-cloud"></use></svg></span>云盘</strong><p>维护课程资料、提交附件、个人文件审计和预览权限。</p><span class="source-tag">云盘资料</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-bell"></use></svg></span>通知</strong><p>维护课程更新、成绩发布、截止提醒模板和触达记录。</p><span class="source-tag">通知中心</span></div>
+                <div class="map-card"><strong><span class="icon"><svg><use href="#i-globe"></use></svg></span>官网内容</strong><p>维护官网博士、硕士、院校、新闻、活动和静态发布同步。</p><span class="source-tag">网站运营</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">近期运营待办</div>
+              <div class="card-body">
+                <div class="mini-list">
+                  <div class="mini-item"><span class="step">1</span><div><strong>DSCI 6800 作业批改</strong><p>Research Project 还有 18 份待批，发布后会推送成绩通知。</p></div><span class="status warning">待批</span></div>
+                  <div class="mini-item"><span class="step">2</span><div><strong>SQL 直播课回放审核</strong><p>教师已上传回放，审核通过后同步学生日历。</p></div><span class="status primary">待审核</span></div>
+                  <div class="mini-item"><span class="step">3</span><div><strong>牛津访学活动详情</strong><p>正文和报名状态待确认，确认后进入学生端活动页。</p></div><span class="status warning">需确认</span></div>
+                  <div class="mini-item"><span class="step">4</span><div><strong>试听课下线检查</strong><p>1 条草稿内容缺少讲师介绍，暂不展示给学生。</p></div><span class="status info">草稿</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">发布链路</div>
+              <div class="card-body">
+                <div class="release-flow" style="grid-template-columns:1fr">
+                  <div class="flow-step"><strong>维护</strong><p>课程、作业、论文、试听、活动、项目等在对应模块编辑。</p></div>
+                  <div class="flow-step"><strong>审核</strong><p>关键内容进入教务或运营审核，避免直接影响学生端。</p></div>
+                  <div class="flow-step"><strong>同步</strong><p>发布后同步学生端列表、详情、日历、通知和云盘资源。</p></div>
+                  <div class="flow-step"><strong>追踪</strong><p>记录阅读、提交、播放、下载和咨询行为，回写总览。</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="courseOps" class="view" data-title="课程内容">
+          <div class="page-head">
+            <div><h1>课程内容管理</h1><p>管理学生端“课程”入口的数据源，包括课程卡片、公共课/专业课、课程详情页、模块资源和课程页面。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="course">新增课程</button><button class="btn primary" type="button" data-toast="课程配置已发布到学生端">发布更新</button></div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <div class="query">
+                <div class="field"><label>课程名称</label><input placeholder="搜索课程、课号或教师" /></div>
+                <div class="field"><label>课程类型</label><select><option>全部</option><option>公共课</option><option>专业课</option></select></div>
+                <div class="field"><label>状态</label><select><option>全部</option><option>已发布</option><option>草稿</option><option>锁定中</option></select></div>
+                <div class="field"><label>授课教师</label><input placeholder="请输入教师姓名" /></div>
+                <div class="button-row"><button class="btn primary" type="button"><span class="icon"><svg><use href="#i-search"></use></svg></span>搜索</button><button class="btn" type="button">重置</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>课程列表</span><div class="button-row"><button class="btn soft" type="button" data-open-modal="module">新增模块</button><button class="btn soft" type="button" data-open-modal="resource">上传资源</button></div></div>
+            <div class="card-body">
+              <div class="table-wrap"><table><thead><tr><th class="check-cell"><input type="checkbox" /></th><th>课程</th><th>类型</th><th>教师</th><th>资源数</th><th>学生数</th><th>解锁条件</th><th>状态</th><th>操作</th></tr></thead><tbody>
+                <tr><td><input type="checkbox" /></td><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-ai.png')"></span><div><strong>AI最新资讯 AI Latest News</strong><br><span style="color:var(--muted)">PUBLIC-001</span></div></div></td><td>公共课</td><td>Youfang Leng</td><td>16</td><td>428</td><td>无</td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="course">编辑</button><button class="link-btn">预览</button></td></tr>
+                <tr><td><input type="checkbox" /></td><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-python.png')"></span><div><strong>Pre-Class | Python 基础</strong><br><span style="color:var(--muted)">PUBLIC-003</span></div></div></td><td>公共课</td><td>Qiang Li</td><td>24</td><td>386</td><td>无</td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="module">模块</button><button class="link-btn">预览</button></td></tr>
+                <tr><td><input type="checkbox" /></td><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-chip.png')"></span><div><strong>DSCI 6800 人工智能与机器学习</strong><br><span style="color:var(--muted)">MAJOR-6800</span></div></div></td><td>专业课</td><td>Youfang Leng</td><td>31</td><td>138</td><td>完成 3 门公共课</td><td><span class="status warning">锁定展示</span></td><td><button class="link-btn" data-open-modal="unlock">解锁</button><button class="link-btn">预览</button></td></tr>
+              </tbody></table></div>
+              <div class="pagination"><span>共 6 条</span><span class="page active">1</span></div>
+            </div>
+          </div>
+          <div class="three-col">
+            <div class="card"><div class="card-head">模块资源</div><div class="card-body"><div class="mini-list"><div class="mini-item"><span class="step">1</span><div><strong>Week 1 课程导论</strong><p>视频 3、文件 2、页面 1</p></div><span class="status success">已发布</span></div><div class="mini-item"><span class="step">2</span><div><strong>SQL 数据练习</strong><p>课件待替换，学生端暂不展示。</p></div><span class="status warning">草稿</span></div></div></div></div>
+            <div class="card"><div class="card-head">课程页面</div><div class="card-body"><div class="mini-list"><div class="mini-item"><span class="step">页</span><div><strong>课程介绍</strong><p>展示在课程详情页。</p></div><button class="btn soft" type="button" data-open-modal="page">编辑</button></div><div class="mini-item"><span class="step">规</span><div><strong>学术规范说明</strong><p>关联作业提交声明。</p></div><button class="btn soft" type="button">排序</button></div></div></div></div>
+            <div class="card"><div class="card-head">学生端预览</div><div class="card-body"><p style="color:var(--muted);line-height:1.7;margin-top:0">发布后同步课程列表卡片、课程详情简化页、作业/论文入口、日历课节来源。</p><button class="btn primary" type="button" data-toast="已打开学生端课程预览">预览学生端</button></div></div>
+          </div>
+        </section>
+
+        <section id="scheduleOps" class="view" data-title="日历排课">
+          <div class="page-head">
+            <div><h1>日历排课</h1><p>统一维护学生端“日历”中的直播课、答疑、作业截止、回放和冲突提醒。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="schedule">新增课节</button><button class="btn primary" type="button" data-toast="课表发布检查通过">发布检查</button></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>本周课表</span><div class="button-row"><button class="btn soft">上一周</button><button class="btn primary">本周</button><button class="btn soft">下一周</button></div></div>
+            <div class="card-body">
+              <div class="schedule-board">
+                <div class="schedule-head">GMT+8</div><div class="schedule-head">周一</div><div class="schedule-head">周二</div><div class="schedule-head">周三</div><div class="schedule-head">周四</div><div class="schedule-head">周五</div><div class="schedule-head">周六</div><div class="schedule-head">周日</div>
+                <div class="schedule-time">09:00</div><div class="schedule-cell"></div><div class="schedule-cell"><span class="event-block">MSAI 导学<br>回放已生成</span></div><div class="schedule-cell"><span class="event-block live">DSCI 6800<br>10:00 - 11:30</span></div><div class="schedule-cell"></div><div class="schedule-cell"></div><div class="schedule-cell"><span class="event-block">Python 回放<br>学习报告</span></div><div class="schedule-cell"></div>
+                <div class="schedule-time">14:00</div><div class="schedule-cell"><span class="event-block">项目答疑<br>Team3</span></div><div class="schedule-cell"></div><div class="schedule-cell"></div><div class="schedule-cell"><span class="event-block live">SQL 练习<br>预发布</span></div><div class="schedule-cell"></div><div class="schedule-cell"></div><div class="schedule-cell"></div>
+                <div class="schedule-time">18:00</div><div class="schedule-cell"></div><div class="schedule-cell"></div><div class="schedule-cell"><span class="event-block warn">Office Hour<br>席位不足</span></div><div class="schedule-cell"></div><div class="schedule-cell"></div><div class="schedule-cell"></div><div class="schedule-cell"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">课节列表</div>
+            <div class="card-body">
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>课程</th><th>类型</th><th>教师</th><th>同步位置</th><th>日历状态</th><th>课后动作</th><th>操作</th></tr></thead><tbody>
+                <tr><td>2026-06-24 10:00</td><td>DSCI 6800</td><td>直播课</td><td>Youfang Leng</td><td>学生日历 / 课程课表</td><td><span class="status success">已同步</span></td><td>自动回放</td><td><button class="link-btn" data-open-modal="schedule">编辑</button><button class="link-btn" data-toast="已通知本课学生">通知</button></td></tr>
+                <tr><td>2026-06-24 23:59</td><td>MSAI 基础课</td><td>作业截止</td><td>系统</td><td>日历 / 首页待办</td><td><span class="status warning">即将截止</span></td><td>截止提醒</td><td><button class="link-btn" data-target="workOps">查看作业</button></td></tr>
+                <tr><td>2026-06-27 09:00</td><td>Pre-Class Python</td><td>回放</td><td>System Bot</td><td>日历 / 云盘资料</td><td><span class="status primary">待审核</span></td><td>教师审核</td><td><button class="link-btn" data-toast="回放已审核通过">审核</button></td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="workOps" class="view" data-title="作业论文">
+          <div class="page-head">
+            <div><h1>作业与论文</h1><p>对应学生端“作业”和“论文”两个独立入口，统一维护提交要求、附件、查重、批改和成绩发布。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="assignment">新增作业</button><button class="btn soft" type="button" data-open-modal="thesis">新增论文</button><button class="btn primary" type="button" data-toast="待发布成绩已推送给学生">批量发布成绩</button></div>
+          </div>
+          <div class="grid-4">
+            <div class="metric"><span class="metric-icon"><span class="icon"><svg><use href="#i-clipboard"></use></svg></span></span><div><span>作业项目</span><strong>18</strong></div></div>
+            <div class="metric"><span class="metric-icon green"><span class="icon"><svg><use href="#i-file"></use></svg></span></span><div><span>论文阶段</span><strong>4</strong></div></div>
+            <div class="metric"><span class="metric-icon amber"><span class="icon"><svg><use href="#i-bell"></use></svg></span></span><div><span>待批</span><strong>42</strong></div></div>
+            <div class="metric"><span class="metric-icon red"><span class="icon"><svg><use href="#i-chart"></use></svg></span></span><div><span>低分预警</span><strong>9</strong></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>任务类型</span><div class="segment"><button class="seg-btn active" data-panel="assignmentPanel">作业</button><button class="seg-btn" data-panel="thesisPanel">论文</button><button class="seg-btn" data-panel="gradePanel">批改成绩</button></div></div>
+            <div class="card-body">
+              <div id="assignmentPanel" class="work-panel active">
+                <div class="table-wrap"><table><thead><tr><th>作业名称</th><th>所属课程</th><th>截止</th><th>提交率</th><th>附件</th><th>状态</th><th>操作</th></tr></thead><tbody>
+                  <tr><td>Research Project【占比45%-Week 8周二Due】</td><td>DSCI 6800</td><td>2026-05-03 23:59</td><td>32/38</td><td>4 个</td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="assignment">编辑</button><button class="link-btn">批改</button></td></tr>
+                  <tr><td>【Bonus 5%】最终项目展示</td><td>MSAI 基础课</td><td>2026-05-03 23:59</td><td>26/38</td><td>1 个</td><td><span class="status warning">待催交</span></td><td><button class="link-btn" data-toast="已发送催交提醒">催交</button></td></tr>
+                </tbody></table></div>
+              </div>
+              <div id="thesisPanel" class="work-panel">
+                <div class="table-wrap"><table><thead><tr><th>论文标题</th><th>阶段</th><th>课程</th><th>截止</th><th>查重要求</th><th>状态</th><th>操作</th></tr></thead><tbody>
+                  <tr><td>课程结课论文【占比45%-终稿】</td><td>终稿</td><td>MSAI 基础课</td><td>2026-05-20</td><td>≤ 15%</td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="thesis">编辑</button><button class="link-btn">评审</button></td></tr>
+                  <tr><td>课程结课论文【初稿】</td><td>初稿</td><td>MSAI 基础课</td><td>2026-04-20</td><td>≤ 20%</td><td><span class="status primary">已归档</span></td><td><button class="link-btn">查看</button></td></tr>
+                </tbody></table></div>
+              </div>
+              <div id="gradePanel" class="work-panel">
+                <div class="table-wrap"><table><thead><tr><th>学生/小组</th><th>任务</th><th>提交时间</th><th>查重</th><th>得分</th><th>发布状态</th><th>操作</th></tr></thead><tbody>
+                  <tr><td>Team3</td><td>Research Project</td><td>2026-05-03 08:37</td><td>8%</td><td>100</td><td><span class="status success">已发布</span></td><td><button class="link-btn">复核</button></td></tr>
+                  <tr><td>Yuhang Chen</td><td>SQL Homework</td><td>-</td><td>-</td><td>-</td><td><span class="status danger">未提交</span></td><td><button class="link-btn" data-toast="已向学生发送提醒">提醒</button></td></tr>
+                </tbody></table></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="trialOps" class="view" data-title="试听课">
+          <div class="page-head">
+            <div><h1>试听课管理</h1><p>维护学生端“试听课”列表与详情页，同时控制每个学生的试听开通记录。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="trialGrant">开通试听</button><button class="btn primary" type="button" data-open-modal="trialContent">新增内容</button></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">试听课内容库</div>
+              <div class="card-body">
+                <div class="table-wrap"><table><thead><tr><th>封面 / 标题</th><th>方向</th><th>讲师</th><th>时长</th><th>状态</th><th>操作</th></tr></thead><tbody>
+                  <tr><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-ai.png')"></span><strong>大模型如何重塑教育</strong></div></td><td>AI 资讯</td><td>Youfang Leng</td><td>18:24</td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="trialContent">编辑</button><button class="link-btn">预览</button></td></tr>
+                  <tr><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-python.png')"></span><strong>Python 第一课</strong></div></td><td>Python</td><td>Qiang Li</td><td>25:10</td><td><span class="status success">已发布</span></td><td><button class="link-btn">编辑</button><button class="link-btn danger">下线</button></td></tr>
+                  <tr><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-campus.png')"></span><strong>美国硕士项目怎么选</strong></div></td><td>留学申请</td><td>Shuo Han</td><td>28:33</td><td><span class="status warning">草稿</span></td><td><button class="link-btn">补全</button></td></tr>
+                </tbody></table></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">试听开通记录</div>
+              <div class="card-body">
+                <div class="mini-list">
+                  <div class="mini-item"><span class="step">QL</span><div><strong>Qiang Li</strong><p>已开通 6 节试听课，长期有效。</p></div><span class="status success">已开通</span></div>
+                  <div class="mini-item"><span class="step">XW</span><div><strong>Xin Weng</strong><p>开通“美国硕士项目怎么选”。</p></div><button class="btn soft" type="button" data-toast="试听权限已关闭">关闭</button></div>
+                  <div class="mini-item"><span class="step">YC</span><div><strong>Yuhang Chen</strong><p>试听权限已过期。</p></div><button class="btn soft" type="button" data-open-modal="trialGrant">续期</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contentOps" class="view" data-title="活动项目">
+          <div class="page-head">
+            <div><h1>活动与项目内容</h1><p>对应学生端“线下活动”和“项目列表”，合并维护活动、博士项目、硕士项目和国家/院校基础信息。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="event">新增活动</button><button class="btn primary" type="button" data-open-modal="project">新增项目</button></div>
+          </div>
+          <p class="note">该模块按学生端实际展示合并维护“线下活动”和“项目列表”；面向 hsgjzzy 官网的博士、硕士、院校、新闻与发布同步，已在下方“网站运营”菜单中拆分为独立维护入口。</p>
+          <div class="card">
+            <div class="card-head">线下活动</div>
+            <div class="card-body">
+              <div class="table-wrap"><table><thead><tr><th>活动</th><th>类型</th><th>地点</th><th>日期</th><th>报名状态</th><th>学生端</th><th>操作</th></tr></thead><tbody>
+                <tr><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-campus.png')"></span><strong>非公企业研修班</strong></div></td><td>企业研修</td><td>上海</td><td>2024-04-12</td><td><span class="status success">报名中</span></td><td><span class="status success">展示</span></td><td><button class="link-btn" data-open-modal="event">编辑</button><button class="link-btn">预览</button></td></tr>
+                <tr><td><div class="thumb-cell"><span class="thumb" style="background-image:url('assets/cover-campus.png')"></span><strong>牛津访学</strong></div></td><td>国际访学</td><td>英国牛津</td><td>2024-04-18</td><td><span class="status warning">需确认</span></td><td><span class="status warning">待发布</span></td><td><button class="link-btn">补全</button></td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">项目列表</div>
+            <div class="card-body">
+              <div class="table-wrap"><table><thead><tr><th>项目</th><th>层次</th><th>国家</th><th>方向</th><th>咨询入口</th><th>官网同步</th><th>操作</th></tr></thead><tbody>
+                <tr><td><strong>法国IDRAC高等商学院</strong></td><td>博士</td><td>法国</td><td>DBA</td><td><span class="status success">启用</span></td><td><span class="status primary">待生成</span></td><td><button class="link-btn" data-open-modal="project">编辑</button><button class="link-btn">同步</button></td></tr>
+                <tr><td><strong>美国贝翰文大学</strong></td><td>硕士</td><td>美国</td><td>MBA</td><td><span class="status success">启用</span></td><td><span class="status success">已同步</span></td><td><button class="link-btn">编辑</button></td></tr>
+                <tr><td><strong>西班牙武康大学</strong></td><td>博士</td><td>西班牙</td><td>心理学</td><td><span class="status warning">待确认</span></td><td><span class="status warning">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="websiteDoctor" class="view" data-title="博士项目">
+          <div class="page-head">
+            <div><h1>博士项目</h1><p>维护 hsgjzzy 官网博士项目内容，覆盖 DBA、金融、人工智能与大数据、心理学、医疗管理、教育与艺术等方向。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="doctor">新增博士项目</button><button class="btn primary" type="button" data-toast="博士项目已加入官网发布队列">加入发布</button></div>
+          </div>
+          <p class="note">对应官网 <code>/products.html</code>、<code>/products/2.html</code>、<code>/products/4-9.html</code> 与博士项目详情页；学生端项目列表只读取已发布且允许学生展示的项目。</p>
+          <div class="grid-4">
+            <div class="metric"><span class="metric-icon"><span class="icon"><svg><use href="#i-globe"></use></svg></span></span><div><span>博士项目</span><strong>36</strong></div></div>
+            <div class="metric"><span class="metric-icon green"><span class="icon"><svg><use href="#i-check"></use></svg></span></span><div><span>已发布</span><strong>28</strong></div></div>
+            <div class="metric"><span class="metric-icon amber"><span class="icon"><svg><use href="#i-bell"></use></svg></span></span><div><span>待审核</span><strong>5</strong></div></div>
+            <div class="metric"><span class="metric-icon red"><span class="icon"><svg><use href="#i-file"></use></svg></span></span><div><span>缺封面</span><strong>3</strong></div></div>
+          </div>
+          <div class="card"><div class="card-body"><div class="query">
+            <div class="field"><label>院校名称</label><input placeholder="搜索博士院校" /></div>
+            <div class="field"><label>国家地区</label><select><option>全部</option><option>法国</option><option>美国</option><option>西班牙</option><option>英国</option></select></div>
+            <div class="field"><label>专业方向</label><select><option>全部</option><option>DBA</option><option>金融</option><option>人工智能&大数据类</option><option>心理学</option><option>医疗管理</option></select></div>
+            <div class="field"><label>发布状态</label><select><option>全部</option><option>草稿</option><option>待审核</option><option>已发布</option><option>已下线</option></select></div>
+            <div class="button-row"><button class="btn primary" type="button"><span class="icon"><svg><use href="#i-search"></use></svg></span>搜索</button><button class="btn" type="button">重置</button></div>
+          </div></div></div>
+          <div class="card">
+            <div class="card-head">博士项目列表</div>
+            <div class="card-body"><div class="table-wrap"><table><thead><tr><th>院校</th><th>国家</th><th>方向</th><th>前台路径</th><th>推荐位</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td>法国IDRAC高等商学院</td><td>法国</td><td>DBA</td><td><code>/product_detail/idrac-dba.html</code></td><td><span class="status success">首页推荐</span></td><td><span class="status primary">待生成</span></td><td><button class="link-btn" data-open-modal="doctor">编辑</button><button class="link-btn">预览</button></td></tr>
+              <tr><td>西班牙武康大学</td><td>西班牙</td><td>心理学</td><td><code>/product_detail/ucam-psy.html</code></td><td><span class="status warning">栏目推荐</span></td><td><span class="status warning">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+              <tr><td>德国商业管理学院</td><td>德国</td><td>金融</td><td><code>/product_detail/german-finance.html</code></td><td><span class="status info">仅列表</span></td><td><span class="status success">已发布</span></td><td><button class="link-btn">编辑</button></td></tr>
+            </tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="websiteMaster" class="view" data-title="硕士项目">
+          <div class="page-head">
+            <div><h1>硕士项目</h1><p>维护 hsgjzzy 官网硕士项目内容，覆盖 MBA、金融、人工智能与大数据、心理学、医疗管理、教育与艺术等方向。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="master">新增硕士项目</button><button class="btn primary" type="button" data-toast="硕士项目已提交审核">提交审核</button></div>
+          </div>
+          <p class="note">对应官网 <code>/products1.html</code>、<code>/products/3.html</code>、<code>/products/10-15.html</code> 与硕士项目详情页；发布后可同步到学生端项目列表咨询入口。</p>
+          <div class="grid-4">
+            <div class="metric"><span class="metric-icon"><span class="icon"><svg><use href="#i-book"></use></svg></span></span><div><span>硕士项目</span><strong>42</strong></div></div>
+            <div class="metric"><span class="metric-icon green"><span class="icon"><svg><use href="#i-check"></use></svg></span></span><div><span>已发布</span><strong>31</strong></div></div>
+            <div class="metric"><span class="metric-icon amber"><span class="icon"><svg><use href="#i-bell"></use></svg></span></span><div><span>待补全</span><strong>7</strong></div></div>
+            <div class="metric"><span class="metric-icon red"><span class="icon"><svg><use href="#i-upload"></use></svg></span></span><div><span>待同步</span><strong>4</strong></div></div>
+          </div>
+          <div class="card"><div class="card-body"><div class="query">
+            <div class="field"><label>院校名称</label><input placeholder="搜索硕士院校" /></div>
+            <div class="field"><label>国家地区</label><select><option>全部</option><option>美国</option><option>英国</option><option>西班牙</option><option>法国</option></select></div>
+            <div class="field"><label>专业方向</label><select><option>全部</option><option>MBA</option><option>金融</option><option>人工智能&大数据类</option><option>医疗管理</option></select></div>
+            <div class="field"><label>发布状态</label><select><option>全部</option><option>草稿</option><option>待审核</option><option>已发布</option></select></div>
+            <div class="button-row"><button class="btn primary" type="button">搜索</button><button class="btn" type="button">重置</button></div>
+          </div></div></div>
+          <div class="card">
+            <div class="card-head">硕士项目列表</div>
+            <div class="card-body"><div class="table-wrap"><table><thead><tr><th>院校</th><th>国家</th><th>方向</th><th>前台路径</th><th>推荐位</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td>美国贝翰文大学</td><td>美国</td><td>MBA</td><td><code>/product_detail/belhaven-mba.html</code></td><td><span class="status success">首页推荐</span></td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="master">编辑</button></td></tr>
+              <tr><td>英国安格利亚鲁斯金大学</td><td>英国</td><td>医疗管理</td><td><code>/product_detail/aru-health.html</code></td><td><span class="status primary">栏目推荐</span></td><td><span class="status primary">待生成</span></td><td><button class="link-btn">同步</button></td></tr>
+              <tr><td>法国巴黎高等商学院</td><td>法国</td><td>金融</td><td><code>/product_detail/paris-finance.html</code></td><td><span class="status info">仅列表</span></td><td><span class="status warning">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+            </tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="websiteSchools" class="view" data-title="院校推荐">
+          <div class="page-head">
+            <div><h1>院校推荐</h1><p>维护官网国家入口、院校卡片、首页推荐、全部院校列表和院校详情页。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="school">新增院校</button><button class="btn primary" type="button" data-toast="院校推荐排序已保存">保存排序</button></div>
+          </div>
+          <p class="note">对应首页推荐院校、国家入口 <code>/nr/*.html</code>、全部院校 <code>/products/1.html</code>；院校可关联多个博士/硕士项目，避免官网卡片与项目详情重复维护。</p>
+          <div class="card"><div class="card-body"><div class="query">
+            <div class="field"><label>国家地区</label><select><option>全部</option><option>英国</option><option>美国</option><option>法国</option><option>西班牙</option><option>德国</option></select></div>
+            <div class="field"><label>院校名称</label><input placeholder="搜索院校或国家入口" /></div>
+            <div class="field"><label>展示位置</label><select><option>全部</option><option>国家入口</option><option>首页推荐院校</option><option>全部院校列表</option></select></div>
+            <div class="field"><label>状态</label><select><option>全部</option><option>已发布</option><option>待审核</option><option>已下线</option></select></div>
+            <div class="button-row"><button class="btn primary" type="button">搜索</button><button class="btn" type="button">重置</button></div>
+          </div></div></div>
+          <div class="card">
+            <div class="card-head">院校推荐列表</div>
+            <div class="card-body"><div class="table-wrap"><table><thead><tr><th>名称</th><th>国家</th><th>展示位置</th><th>前台路径</th><th>关联项目</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td>英国院校入口</td><td>英国</td><td>国家入口</td><td><code>/nr/uk.html</code></td><td>12 个</td><td><span class="status success">已发布</span></td><td><button class="link-btn" data-open-modal="school">编辑</button></td></tr>
+              <tr><td>法国IDRAC高等商学院</td><td>法国</td><td>首页推荐院校</td><td><code>/school/idrac.html</code></td><td>3 个</td><td><span class="status primary">待生成</span></td><td><button class="link-btn">同步</button></td></tr>
+              <tr><td>西班牙武康大学</td><td>西班牙</td><td>全部院校列表</td><td><code>/school/ucam.html</code></td><td>5 个</td><td><span class="status warning">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+            </tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="websiteNews" class="view" data-title="新闻资讯">
+          <div class="page-head">
+            <div><h1>新闻资讯</h1><p>维护官网新闻动态、申请指南和首页新闻推荐，新闻内容与线下活动内容分栏管理。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="websiteNews">新增资讯</button><button class="btn primary" type="button" data-toast="新闻资讯已发布到官网队列">发布资讯</button></div>
+          </div>
+          <p class="note">对应首页新闻区、<code>/new.html</code>、新闻详情和申请指南详情页；线下活动请在“网站运营 / 线下活动”中维护。</p>
+          <div class="card"><div class="card-body"><div class="query">
+            <div class="field"><label>栏目</label><select><option>全部</option><option>新闻资讯</option><option>申请指南</option><option>院校动态</option></select></div>
+            <div class="field"><label>标题</label><input placeholder="搜索新闻或指南标题" /></div>
+            <div class="field"><label>推荐位</label><select><option>全部</option><option>首页新闻</option><option>仅列表</option></select></div>
+            <div class="field"><label>状态</label><select><option>全部</option><option>草稿</option><option>待审核</option><option>已发布</option></select></div>
+            <div class="button-row"><button class="btn primary" type="button">搜索</button><button class="btn" type="button">重置</button></div>
+          </div></div></div>
+          <div class="card">
+            <div class="card-head">新闻资讯列表</div>
+            <div class="card-body"><div class="table-wrap"><table><thead><tr><th>标题</th><th>栏目</th><th>前台路径</th><th>发布时间</th><th>推荐位</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td>2026 国际硕博申请趋势</td><td>新闻资讯</td><td><code>/new_detail/2026-apply.html</code></td><td>2026-07-03</td><td><span class="status success">首页新闻</span></td><td><span class="status primary">待生成</span></td><td><button class="link-btn" data-open-modal="websiteNews">编辑</button></td></tr>
+              <tr><td>在职博士材料清单</td><td>申请指南</td><td><code>/new_detail/doctor-docs.html</code></td><td>2026-06-28</td><td><span class="status info">仅列表</span></td><td><span class="status success">已发布</span></td><td><button class="link-btn">预览</button></td></tr>
+              <tr><td>海外院校面试准备要点</td><td>院校动态</td><td><code>/new_detail/interview.html</code></td><td>2026-06-20</td><td><span class="status warning">待确认</span></td><td><span class="status warning">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+            </tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="websiteEvents" class="view" data-title="线下活动">
+          <div class="page-head">
+            <div><h1>官网线下活动</h1><p>维护 hsgjzzy 官网线下活动列表、详情页和首页活动推荐，与学生端活动展示状态分开审核。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="websiteEvent">新增官网活动</button><button class="btn primary" type="button" data-toast="线下活动已加入官网发布队列">加入发布</button></div>
+          </div>
+          <p class="note">对应官网首页活动区、<code>/new1.html</code> 活动列表、<code>/new_detail2/*.html</code> 活动详情页；同一活动可选择是否同步到学生端“线下活动”。</p>
+          <div class="card"><div class="card-body"><div class="query">
+            <div class="field"><label>活动标题</label><input placeholder="搜索活动标题" /></div>
+            <div class="field"><label>城市</label><input placeholder="请输入城市或地点" /></div>
+            <div class="field"><label>推荐位</label><select><option>全部</option><option>首页推荐</option><option>仅列表</option></select></div>
+            <div class="field"><label>状态</label><select><option>全部</option><option>报名中</option><option>待审核</option><option>已结束</option></select></div>
+            <div class="button-row"><button class="btn primary" type="button">搜索</button><button class="btn" type="button">重置</button></div>
+          </div></div></div>
+          <div class="card">
+            <div class="card-head">线下活动列表</div>
+            <div class="card-body"><div class="table-wrap"><table><thead><tr><th>活动</th><th>前台路径</th><th>时间</th><th>地点</th><th>学生端同步</th><th>状态</th><th>操作</th></tr></thead><tbody>
+              <tr><td>非公企业研修班</td><td><code>/new_detail2/private-enterprise.html</code></td><td>2024-04-12</td><td>上海</td><td><span class="status success">同步</span></td><td><span class="status success">报名中</span></td><td><button class="link-btn" data-open-modal="websiteEvent">编辑</button></td></tr>
+              <tr><td>牛津访学</td><td><code>/new_detail2/oxford-visit.html</code></td><td>2024-04-18</td><td>英国牛津</td><td><span class="status warning">待确认</span></td><td><span class="status primary">待生成</span></td><td><button class="link-btn">同步</button></td></tr>
+              <tr><td>硕博申请开放日</td><td><code>/new_detail2/open-day.html</code></td><td>2026-07-18</td><td>北京</td><td><span class="status info">不同步</span></td><td><span class="status warning">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+            </tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="websitePublish" class="view" data-title="发布同步">
+          <div class="page-head">
+            <div><h1>发布同步</h1><p>集中查看 NovaClass 后台内容到 hsgjzzy 官网的静态生成、搜索索引、sitemap 和线上同步状态。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="contentJson">导出 content.json</button><button class="btn primary" type="button" data-toast="官网发布任务已创建">创建发布任务</button></div>
+          </div>
+          <p class="note">后台作为官网动态内容维护入口；当前官网仍以静态站点部署，发布流程为内容审核、导出数据、构建 hsgjzzy、同步 dist 到官网服务器并回写验证结果。</p>
+          <div class="grid-4">
+            <div class="metric"><span class="metric-icon"><span class="icon"><svg><use href="#i-file"></use></svg></span></span><div><span>内容条目</span><strong>118</strong></div></div>
+            <div class="metric"><span class="metric-icon green"><span class="icon"><svg><use href="#i-check"></use></svg></span></span><div><span>已发布</span><strong>94</strong></div></div>
+            <div class="metric"><span class="metric-icon amber"><span class="icon"><svg><use href="#i-bell"></use></svg></span></span><div><span>待审核</span><strong>17</strong></div></div>
+            <div class="metric"><span class="metric-icon red"><span class="icon"><svg><use href="#i-upload"></use></svg></span></span><div><span>待同步</span><strong>7</strong></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head">发布链路</div>
+            <div class="card-body">
+              <div class="release-flow">
+                <div class="flow-step"><strong>内容审核</strong><p>博士、硕士、院校、新闻、活动逐项确认状态和推荐位。</p></div>
+                <div class="flow-step"><strong>导出数据</strong><p>生成 content.json、栏目索引、搜索索引和 sitemap 所需字段。</p></div>
+                <div class="flow-step"><strong>官网构建</strong><p>hsgjzzy 读取数据生成静态页面与资源引用。</p></div>
+                <div class="flow-step"><strong>线上验证</strong><p>同步到官网服务器后检查首页、栏目页、详情页和资源状态。</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">同步检查</div>
+            <div class="card-body"><div class="table-wrap"><table><thead><tr><th>检查项</th><th>范围</th><th>最近状态</th><th>更新时间</th><th>操作</th></tr></thead><tbody>
+              <tr><td>博士/硕士项目详情</td><td>项目页、详情页、学生端项目列表</td><td><span class="status primary">7 条待同步</span></td><td>2026-07-03 11:20</td><td><button class="link-btn" data-open-modal="contentJson">导出</button></td></tr>
+              <tr><td>院校推荐与国家入口</td><td>首页、国家页、全部院校页</td><td><span class="status success">已同步</span></td><td>2026-07-02 19:48</td><td><button class="link-btn">查看日志</button></td></tr>
+              <tr><td>新闻资讯与活动</td><td>新闻列表、活动列表、详情页、sitemap</td><td><span class="status warning">待审核</span></td><td>2026-07-03 10:36</td><td><button class="link-btn">审核</button></td></tr>
+            </tbody></table></div></div>
+          </div>
+        </section>
+
+        <section id="driveOps" class="view" data-title="云盘资料">
+          <div class="page-head">
+            <div><h1>云盘资料</h1><p>维护学生端“云盘”展示的课程文件、作业附件、论文附件和个人上传资料的审计状态。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="folder">新建文件夹</button><button class="btn primary" type="button" data-open-modal="upload">上传资料</button></div>
+          </div>
+          <div class="grid-4">
+            <div class="metric"><span class="metric-icon"><span class="icon"><svg><use href="#i-cloud"></use></svg></span></span><div><span>已用容量</span><strong>18.4GB</strong></div></div>
+            <div class="metric"><span class="metric-icon green"><span class="icon"><svg><use href="#i-file"></use></svg></span></span><div><span>文件数量</span><strong>1,248</strong></div></div>
+            <div class="metric"><span class="metric-icon amber"><span class="icon"><svg><use href="#i-eye"></use></svg></span></span><div><span>待审核</span><strong>27</strong></div></div>
+            <div class="metric"><span class="metric-icon red"><span class="icon"><svg><use href="#i-download"></use></svg></span></span><div><span>异常下载</span><strong>3</strong></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head">文件审计</div>
+            <div class="card-body">
+              <div class="table-wrap"><table><thead><tr><th>文件名</th><th>来源</th><th>关联课程/任务</th><th>大小</th><th>权限</th><th>风险</th><th>操作</th></tr></thead><tbody>
+                <tr><td>副本HPU小组互评(1).docx</td><td>学生上传</td><td>Research Project</td><td>14.7KB</td><td>仅教师可见</td><td><span class="status success">正常</span></td><td><button class="link-btn">预览</button><button class="link-btn">下载</button></td></tr>
+                <tr><td>6600sql练习题-liqiang.pdf</td><td>课程资料</td><td>Pre-Class SQL</td><td>700KB</td><td>课程学生</td><td><span class="status primary">待审核</span></td><td><button class="link-btn">审核</button></td></tr>
+                <tr><td>print_letter_pyramid.ipynb</td><td>作业附件</td><td>Python 基础</td><td>1.91KB</td><td>提交本人/教师</td><td><span class="status success">正常</span></td><td><button class="link-btn">预览</button></td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="notifyOps" class="view" data-title="通知中心">
+          <div class="page-head">
+            <div><h1>通知中心</h1><p>维护学生端“通知”中的课程更新、成绩发布和截止提醒，支持模板、目标范围和发送记录。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="notify">新建通知</button><button class="btn primary" type="button" data-toast="通知模板已保存">保存模板</button></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">发送记录</div>
+              <div class="card-body">
+                <div class="table-wrap"><table><thead><tr><th>时间</th><th>类型</th><th>标题</th><th>目标</th><th>已读率</th><th>状态</th></tr></thead><tbody>
+                  <tr><td>2026-05-09 19:26</td><td>成绩发布</td><td>作业评分已发布</td><td>DSCI 6800</td><td>82%</td><td><span class="status success">成功</span></td></tr>
+                  <tr><td>2026-05-05 10:29</td><td>截止提醒</td><td>Homework 2 即将截止</td><td>未提交学生</td><td>76%</td><td><span class="status success">成功</span></td></tr>
+                  <tr><td>2026-05-08 14:26</td><td>课程更新</td><td>新增课程页面</td><td>MSAI 基础课</td><td>69%</td><td><span class="status success">成功</span></td></tr>
+                </tbody></table></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">模板变量</div>
+              <div class="card-body">
+                <div class="mini-list">
+                  <div class="mini-item"><span class="step">成</span><div><strong>成绩发布</strong><p>{teacher} 给你的作业评分 {assignment} 已发布。</p></div><button class="btn soft" type="button">编辑</button></div>
+                  <div class="mini-item"><span class="step">截</span><div><strong>截止提醒</strong><p>{assignment} 将在 {hours} 小时内截止。</p></div><button class="btn soft" type="button">编辑</button></div>
+                  <div class="mini-item"><span class="step">课</span><div><strong>课程更新</strong><p>{course} 发布了新的课程页面 {page}。</p></div><button class="btn soft" type="button">编辑</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="userOps" class="view" data-title="用户权限">
+          <div class="page-head">
+            <div><h1>用户与权限</h1><p>管理学生、教师、助教和管理员账号，控制课程授权、试听权限、作业批改权限和内容审核权限。</p></div>
+            <div class="page-actions"><button class="btn soft" type="button" data-open-modal="user">新增用户</button><button class="btn primary" type="button" data-toast="用户导入任务已创建">批量导入</button></div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <div class="query">
+                <div class="field"><label>姓名/邮箱</label><input placeholder="搜索用户" /></div>
+                <div class="field"><label>角色</label><select><option>全部</option><option>学生</option><option>教师</option><option>助教</option><option>管理员</option></select></div>
+                <div class="field"><label>课程授权</label><select><option>全部</option><option>已授权</option><option>未授权</option></select></div>
+                <div class="field"><label>状态</label><select><option>全部</option><option>正常</option><option>停用</option></select></div>
+                <div class="button-row"><button class="btn primary">搜索</button><button class="btn">重置</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">账号列表</div>
+            <div class="card-body">
+              <div class="table-wrap"><table><thead><tr><th>用户</th><th>邮箱</th><th>角色</th><th>课程</th><th>试听</th><th>最后登录</th><th>状态</th><th>操作</th></tr></thead><tbody>
+                <tr><td>Qiang Li</td><td>qiang@example.com</td><td>学生</td><td>6 门</td><td>已开通</td><td>2026-07-03 09:18</td><td><span class="status success">正常</span></td><td><button class="link-btn" data-open-modal="user">编辑</button><button class="link-btn">授权</button></td></tr>
+                <tr><td>Youfang Leng</td><td>youfang@example.com</td><td>教师</td><td>3 门</td><td>-</td><td>2026-07-02 22:11</td><td><span class="status success">正常</span></td><td><button class="link-btn">课程权限</button></td></tr>
+                <tr><td>Academic Admin</td><td>admin@example.com</td><td>管理员</td><td>全部</td><td>-</td><td>2026-07-03 10:02</td><td><span class="status success">正常</span></td><td><button class="link-btn">角色</button></td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="modalTitle">编辑</h2><button class="btn icon-only" type="button" id="modalClose" aria-label="关闭"><span class="icon"><svg><use href="#i-x"></use></svg></span></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot"><button class="btn" type="button" id="modalCancel">取消</button><button class="btn primary" type="button" id="modalSave"><span class="icon"><svg><use href="#i-check"></use></svg></span>保存</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const routeButtons = Array.from(document.querySelectorAll("[data-target]"));
+    const views = Array.from(document.querySelectorAll(".view"));
+    const crumbTitle = document.getElementById("crumbTitle");
+    const modalMask = document.getElementById("modalMask");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const toastEl = document.getElementById("toast");
+
+    function setRoute(id) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      views.forEach((view) => view.classList.toggle("active", view.id === id));
+      routeButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.target === id));
+      crumbTitle.textContent = target.dataset.title || target.querySelector("h1")?.textContent || "管理端";
+    }
+
+    function toast(message, type = "success") {
+      toastEl.textContent = message;
+      toastEl.className = "toast show " + type;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.className = "toast", 2200);
+    }
+
+    const modalForms = {
+      map: {
+        title: "学生端功能映射",
+        body: "<p class='note'>学生首页按前端固定展示，不再进入后台配置；其余学生端数据源继续由对应后台入口维护。</p><div class='table-wrap'><table><thead><tr><th>前台入口</th><th>后台</th><th>维护内容</th></tr></thead><tbody><tr><td>学生首页</td><td>前端固定</td><td>不设后台配置入口</td></tr><tr><td>学生课程</td><td>课程内容</td><td>课程、模块、资源、页面</td></tr><tr><td>作业/论文</td><td>作业论文</td><td>提交要求、附件、批改、成绩</td></tr><tr><td>学生活动/项目</td><td>活动项目</td><td>活动详情、项目详情、学生端展示</td></tr><tr><td>hsgjzzy 官网</td><td>网站运营</td><td>博士、硕士、院校、新闻、活动、发布同步</td></tr></tbody></table></div>"
+      },
+      unlock: { title: "课程解锁规则", body: formHtml([["前置课程", "AI 最新资讯、MSAI 基础课、Pre-Class Python"], ["解锁课程", "人工智能科普、Pre-Class SQL、DSCI 6800"], ["完成阈值", "进度 100% 且必交作业已提交"]], true) },
+      course: { title: "课程编辑", body: formHtml([["课程名称", "DSCI 6800 人工智能与机器学习"], ["课程代码", "DSCI 6800"], ["授课教师", "Youfang Leng"], ["课程类型", "专业课"]], true) },
+      module: { title: "课程模块", body: formHtml([["所属课程", "MSAI 基础课"], ["模块名称", "Week 1 课程导论"], ["可见范围", "全部学生"]]) },
+      resource: { title: "上传资源", body: formHtml([["资源名称", "Nova Class 操作演示.mp4"], ["资源类型", "视频"], ["所属模块", "Week 1 课程导论"], ["学习要求", "需完成观看"]]) },
+      page: { title: "课程页面", body: formHtml([["页面名称", "课程介绍"], ["所属课程", "DSCI 6800"], ["排序", "1"]], true) },
+      schedule: { title: "课节维护", body: formHtml([["课程", "DSCI 6800"], ["类型", "直播课"], ["教师", "Youfang Leng"], ["时间", "2026-06-24 10:00 - 11:30"], ["课后动作", "自动发布回放"]], true) },
+      assignment: { title: "作业配置", body: formHtml([["作业标题", "Research Project【占比45%-Week 8周二Due】"], ["所属课程", "DSCI 6800"], ["截止时间", "2026-05-03 23:59"], ["权重", "45%"], ["提交次数", "最多 3 次"]], true) },
+      thesis: { title: "论文配置", body: formHtml([["论文标题", "课程结课论文【占比45%-终稿】"], ["阶段", "终稿"], ["查重要求", "≤ 15%"], ["导师评审", "启用"]], true) },
+      trialGrant: { title: "开通试听", body: formHtml([["学生", "Qiang Li"], ["试听课", "全部已发布试听课"], ["有效期", "长期有效"]]) },
+      trialContent: { title: "试听课内容", body: formHtml([["标题", "大模型如何重塑教育：从 ChatGPT 到课堂"], ["方向", "AI 资讯"], ["讲师", "Youfang Leng"], ["时长", "18:24"]], true) },
+      event: { title: "线下活动", body: formHtml([["活动名称", "牛津访学"], ["活动类型", "国际访学"], ["地点", "英国牛津"], ["报名状态", "报名中"]], true) },
+      project: { title: "项目内容", body: formHtml([["项目名称", "法国IDRAC高等商学院"], ["层次", "博士"], ["国家", "法国"], ["专业方向", "DBA"]], true) },
+      doctor: { title: "博士项目", body: formHtml([["院校名称", "法国IDRAC高等商学院"], ["国家地区", "法国"], ["专业方向", "DBA"], ["前台路径", "/product_detail/idrac-dba.html"], ["推荐位", "首页推荐"]], true) },
+      master: { title: "硕士项目", body: formHtml([["院校名称", "美国贝翰文大学"], ["国家地区", "美国"], ["专业方向", "MBA"], ["前台路径", "/product_detail/belhaven-mba.html"], ["推荐位", "首页推荐"]], true) },
+      school: { title: "院校推荐", body: formHtml([["院校名称", "西班牙武康大学"], ["国家地区", "西班牙"], ["展示位置", "首页推荐院校"], ["关联项目", "博士心理学、MBA"], ["前台路径", "/school/ucam.html"]], true) },
+      websiteNews: { title: "新闻资讯", body: formHtml([["资讯标题", "2026 国际硕博申请趋势"], ["栏目", "新闻资讯"], ["推荐位", "首页新闻"], ["前台路径", "/new_detail/2026-apply.html"], ["发布时间", "2026-07-03"]], true) },
+      websiteEvent: { title: "官网线下活动", body: formHtml([["活动名称", "硕博申请开放日"], ["活动地点", "北京"], ["活动时间", "2026-07-18 14:00"], ["官网路径", "/new_detail2/open-day.html"], ["学生端同步", "不同步"]], true) },
+      contentJson: { title: "发布同步", body: formHtml([["数据文件", "content.json"], ["生成范围", "博士/硕士项目、院校、新闻、线下活动"], ["官网项目", "hsgjzzy"], ["发布方式", "静态构建后 rsync 部署"]], true) },
+      folder: { title: "新建文件夹", body: formHtml([["文件夹名称", "课程资料"], ["可见范围", "课程学生"]]) },
+      upload: { title: "上传资料", body: formHtml([["文件名称", "AI/ML Week 8 课件.pdf"], ["关联课程", "DSCI 6800"], ["权限", "课程学生可见"]]) },
+      notify: { title: "通知配置", body: formHtml([["类型", "成绩发布"], ["标题", "你的作业评分已发布"], ["目标范围", "指定课程学生"], ["发送时间", "立即发送"]], true) },
+      user: { title: "用户编辑", body: formHtml([["姓名", "Qiang Li"], ["邮箱", "qiang@example.com"], ["角色", "学生"], ["课程授权", "6 门课程"]]) }
+    };
+
+    function formHtml(rows, withTextarea) {
+      const fields = rows.map(([label, value]) => "<div class='field'><label>" + label + "</label><input value='" + value + "' /></div>").join("");
+      const text = withTextarea ? "<div class='field full'><label>说明</label><textarea>这里维护的内容发布后会同步到对应学生端入口，并记录审核与发布状态。</textarea></div>" : "";
+      return "<div class='query' style='grid-template-columns:repeat(2,minmax(0,1fr))'>" + fields + text + "</div>";
+    }
+
+    routeButtons.forEach((btn) => btn.addEventListener("click", () => setRoute(btn.dataset.target)));
+
+    document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cfg = modalForms[btn.dataset.openModal] || { title: "编辑", body: "<p>暂无配置。</p>" };
+        modalTitle.textContent = cfg.title;
+        modalBody.innerHTML = cfg.body;
+        modalMask.classList.add("show");
+      });
+    });
+
+    document.querySelectorAll("[data-toast]").forEach((btn) => {
+      btn.addEventListener("click", () => toast(btn.dataset.toast));
+    });
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((item) => item.classList.toggle("active", item === btn));
+        document.querySelectorAll(".work-panel").forEach((panel) => panel.classList.toggle("active", panel.id === btn.dataset.panel));
+      });
+    });
+
+    function closeModal() { modalMask.classList.remove("show"); }
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("modalCancel").addEventListener("click", closeModal);
+    document.getElementById("modalSave").addEventListener("click", () => { closeModal(); toast("配置已保存"); });
+    modalMask.addEventListener("click", (event) => { if (event.target === modalMask) closeModal(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
+  </script>
+</body>
+</html>

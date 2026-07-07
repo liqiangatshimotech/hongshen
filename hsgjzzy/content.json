@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "updatedAt": "2026-07-02",
+  "events": [
+    {
+      "id": 1,
+      "title": "非公企业研修班",
+      "date": "2024-04-12",
+      "location": "上海·企业研修基地",
+      "image": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&h=680&q=85",
+      "summary": "面向企业经营管理者的线下研修活动，围绕战略管理、组织成长与国际视野展开。",
+      "body": "活动通过专题讲座、案例讨论和同学交流帮助管理者更新知识结构，建立跨行业学习网络。",
+      "host": "弘晟国际教研中心",
+      "featured": true,
+      "status": "已发布"
+    },
+    {
+      "id": 2,
+      "title": "牛津访学",
+      "date": "2024-04-18",
+      "location": "英国·牛津大学",
+      "image": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "以英国名校访学为核心的国际交流项目，覆盖课堂学习、校园参访和学术交流。",
+      "body": "访学项目适合希望短期体验英国名校课堂、拓展国际视野并积累海外学习经历的学员。",
+      "host": "弘晟国际交流部",
+      "featured": true,
+      "status": "已发布"
+    },
+    {
+      "id": 3,
+      "title": "亚眠开学典礼",
+      "date": "2024-04-26",
+      "location": "法国·亚眠高等商学院",
+      "image": "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "围绕法国亚眠高等商学院项目开展的开学典礼与学习说明活动。",
+      "body": "典礼帮助新学员了解课程安排、学习节奏、论文要求和后续服务流程，为进入正式学习做好准备。",
+      "host": "亚眠高等商学院",
+      "featured": false,
+      "status": "已发布"
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "title": "法国IDRAC高等商学院",
+      "country": "法国",
+      "degree": "博士",
+      "category": "DBA",
+      "image": "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "法国知名高等商学院，面向企业管理者提供国际化工商管理博士学习路径。",
+      "highlights": [
+        "法式高商教育体系",
+        "商业实践导向",
+        "适合企业管理者"
+      ],
+      "featured": true,
+      "status": "已发布"
+    },
+    {
+      "id": 2,
+      "title": "法国亚眠高等商学院",
+      "country": "法国",
+      "degree": "博士",
+      "category": "金融",
+      "image": "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "聚焦商科、管理与金融方向，兼顾理论学习和企业案例研究。",
+      "highlights": [
+        "高商资源",
+        "金融管理方向",
+        "国际课堂"
+      ],
+      "featured": true,
+      "status": "已发布"
+    },
+    {
+      "id": 3,
+      "title": "法国波城高等商学院",
+      "country": "法国",
+      "degree": "博士",
+      "category": "教育与艺术",
+      "image": "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "以多元化专业与欧洲学习资源为特色，适合希望拓宽国际学术背景的学员。",
+      "highlights": [
+        "欧洲院校资源",
+        "多专业方向",
+        "学术支持"
+      ],
+      "featured": true,
+      "status": "已发布"
+    },
+    {
+      "id": 4,
+      "title": "美国金门大学",
+      "country": "美国",
+      "degree": "博士",
+      "category": "DBA",
+      "image": "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "美国旧金山湾区高校资源，适合关注商业管理、创新与全球职业网络的学员。",
+      "highlights": [
+        "湾区资源",
+        "商业管理方向",
+        "全球校友网络"
+      ],
+      "featured": true,
+      "status": "已发布"
+    },
+    {
+      "id": 5,
+      "title": "美国夏威夷太平洋大学",
+      "country": "美国",
+      "degree": "博士",
+      "category": "教育与艺术",
+      "image": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "国际化学习环境突出，适合关注跨文化教育与综合管理能力提升的学员。",
+      "highlights": [
+        "国际化校园",
+        "跨文化学习",
+        "综合管理"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 6,
+      "title": "美国贝翰文大学",
+      "country": "美国",
+      "degree": "硕士",
+      "category": "MBA",
+      "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&h=900&q=85",
+      "summary": "提供商科管理方向学习选择，适合希望提升管理履历和实践能力的人群。",
+      "highlights": [
+        "MBA方向",
+        "实践课程",
+        "职业提升"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 7,
+      "title": "美国加州科技大学",
+      "country": "美国",
+      "degree": "博士",
+      "category": "人工智能&大数据类",
+      "image": "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "面向科技管理与数据智能方向，适合具备技术或管理背景的申请者。",
+      "highlights": [
+        "科技管理",
+        "数据智能",
+        "研究导向"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 8,
+      "title": "西班牙胡安卡洛斯国王大学CEDEU学院",
+      "country": "西班牙",
+      "degree": "博士",
+      "category": "心理学",
+      "image": "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "西班牙高校资源，覆盖心理、教育、管理等方向，申请路径灵活。",
+      "highlights": [
+        "西班牙公立资源",
+        "心理教育方向",
+        "灵活学习"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 9,
+      "title": "西班牙穆尔西亚大学ENAE商学院",
+      "country": "西班牙",
+      "degree": "博士",
+      "category": "医疗管理",
+      "image": "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "以商学院资源为基础，适合关注医疗组织管理、公共管理与商科交叉方向的学员。",
+      "highlights": [
+        "商学院平台",
+        "医疗管理",
+        "欧洲学习资源"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 10,
+      "title": "西班牙巴塞罗那大学",
+      "country": "西班牙",
+      "degree": "硕士",
+      "category": "金融",
+      "image": "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "西班牙传统名校资源，适合商科、金融和管理背景提升。",
+      "highlights": [
+        "名校资源",
+        "金融管理",
+        "城市学习体验"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 11,
+      "title": "西班牙瓦伦西亚理工大学",
+      "country": "西班牙",
+      "degree": "硕士",
+      "category": "人工智能&大数据类",
+      "image": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "理工科背景突出，适合技术管理、数据应用与创新方向申请者。",
+      "highlights": [
+        "理工优势",
+        "AI与数据",
+        "应用导向"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 12,
+      "title": "英国牛津大学",
+      "country": "英国",
+      "degree": "硕士",
+      "category": "教育与艺术",
+      "image": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&h=900&q=85",
+      "summary": "英国顶尖名校访学与学术背景提升资源，适合高端研修与国际交流。",
+      "highlights": [
+        "英国名校",
+        "访学研修",
+        "国际交流"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 13,
+      "title": "英国伍尔弗汉普顿大学",
+      "country": "英国",
+      "degree": "硕士",
+      "category": "心理学",
+      "image": "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "英国综合大学资源，覆盖心理、教育与管理方向，注重应用能力。",
+      "highlights": [
+        "英国资源",
+        "心理方向",
+        "应用培养"
+      ],
+      "featured": false,
+      "status": "已发布"
+    },
+    {
+      "id": 14,
+      "title": "西班牙胡安卡洛斯国王大学IUNIT学院",
+      "country": "西班牙",
+      "degree": "硕士",
+      "category": "医疗管理",
+      "image": "https://images.unsplash.com/photo-1607237138185-eedd9c632b0b?auto=format&fit=crop&w=1000&h=760&q=85",
+      "summary": "适合医疗、健康管理与公共服务背景学员，兼顾欧洲院校资源与实践研究。",
+      "highlights": [
+        "医疗管理",
+        "欧洲高校",
+        "实践研究"
+      ],
+      "featured": false,
+      "status": "已发布"
+    }
+  ]
+}

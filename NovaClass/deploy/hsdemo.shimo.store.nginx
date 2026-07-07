@@ -1,0 +1,55 @@
+server {
+
+    server_name hsdemo.shimo.store;
+
+    root /var/www/hsdemo.shimo.store;
+    index index.html;
+    charset utf-8;
+
+    access_log /var/log/nginx/hsdemo.shimo.store.access.log;
+    error_log /var/log/nginx/hsdemo.shimo.store.error.log;
+
+    location = / {
+        try_files /index.html =404;
+    }
+
+    location = /admin {
+        try_files /admin/index.html =404;
+    }
+
+    location /admin/ {
+        try_files $uri $uri/ /admin/index.html;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~* \.(?:css|js|jpg|jpeg|gif|png|webp|ico|svg|woff|woff2)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/hsdemo.shimo.store/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/hsdemo.shimo.store/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = hsdemo.shimo.store) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+
+    server_name hsdemo.shimo.store;
+    return 404; # managed by Certbot
+
+
+}
